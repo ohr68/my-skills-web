@@ -3,8 +3,9 @@ import { api } from "../api/client";
 import { useNavigate } from "react-router-dom";
 import { removeToken } from "../auth/token";
 import toast from "react-hot-toast";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { StreakCard } from "../components/streak-card";
 
 type Activity = {
   id: string;
@@ -13,17 +14,28 @@ type Activity = {
   completedAt: string;
 };
 
+type Achievement = {
+  code: string
+  title: string
+  unlockedAt: string
+}
+
 type DashboardResponse = {
   totalXp: number;
   currentLevel: number;
   xpToNextLevel: number;
+  currentStreak: number;
+  longestStreak: number;
   recentActivities: Activity[];
+  achievements: Achievement[];
 };
 
 export default function DashboardPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const previousLevel = useRef<number | null>(null)
+  const previousStreak = useRef<number | null>(null)
+  const [streakBoost, setStreakBoost] = useState(false)
 
   const { data, isLoading, isError } = useQuery<DashboardResponse>({
     queryKey: ["dashboard"],
@@ -55,6 +67,24 @@ export default function DashboardPage() {
     }
     previousLevel.current = data?.currentLevel ?? null
   }, [data?.currentLevel])
+
+  useEffect(() => {
+    if (
+      previousStreak.current !== null &&
+      data &&
+      data.currentStreak > previousStreak.current
+    ) {
+      toast.success(`🔥 Streak increased! ${data.currentStreak} days!`);
+
+      setStreakBoost(true);
+
+      setTimeout(() => {
+        setStreakBoost(false);
+      }, 1500);
+    }
+
+    previousStreak.current = data?.currentStreak ?? null;
+  }, [data?.currentStreak]);
 
   if (isLoading) {
     return (
@@ -143,6 +173,12 @@ export default function DashboardPage() {
             </div>
           </div>
 
+          <StreakCard
+            currentStreak={data.currentStreak}
+            longestStreak={data.longestStreak}
+            boosted={streakBoost}
+          />
+
           {/* XP Progress Bar */}
           <div className="w-full bg-slate-700 h-4 rounded">
             <div
@@ -154,6 +190,30 @@ export default function DashboardPage() {
           <p className="text-sm text-slate-400 mt-2">
             {data.xpToNextLevel} XP to next level
           </p>
+
+          <div className="bg-slate-800 p-6 rounded-xl shadow-md">
+            <h2 className="text-xl font-semibold mb-4">
+              Achievements
+            </h2>
+
+            {data.achievements.length === 0 ? (
+              <p className="text-slate-400">No achievements yet.</p>
+            ) : (
+              <div className="grid md:grid-cols-2 gap-4">
+                {data.achievements.map((a) => (
+                  <div
+                    key={a.code}
+                    className="bg-slate-700 p-4 rounded-lg border border-indigo-500"
+                  >
+                    <div className="font-bold">{a.title}</div>
+                    <div className="text-xs text-slate-400">
+                      {new Date(a.unlockedAt).toLocaleDateString()}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
 

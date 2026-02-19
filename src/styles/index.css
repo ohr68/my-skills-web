@@ -1,1 +1,54 @@
 @import "tailwindcss";
+
+.streak-card {
+  padding: 2rem;
+  border-radius: 16px;
+  color: white;
+  transition: all 0.3s ease;
+  font-weight: bold;
+  text-align: center;
+}
+
+.streak-card.start {
+  background: linear-gradient(135deg, #6c757d, #495057);
+}
+
+.streak-card.warm {
+  background: linear-gradient(135deg, #ff7e5f, #feb47b);
+}
+
+.streak-card.pro {
+  background: linear-gradient(135deg, #ff512f, #dd2476);
+}
+
+.streak-card.epic {
+  background: linear-gradient(135deg, #7f00ff, #e100ff);
+}
+
+.streak-card.legend {
+  background: linear-gradient(135deg, #ffd700, #ff8c00);
+}
+
+.streak-value {
+  font-size: 32px;
+  margin: 10px 0;
+}
+
+.streak-card.boost {
+  animation: streakPulse 1.5s ease;
+}
+
+@keyframes streakPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0px rgba(255, 165, 0, 0.6);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 30px rgba(255, 165, 0, 0.9);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0px rgba(255, 165, 0, 0);
+  }
+}
