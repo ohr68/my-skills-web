@@ -2,7 +2,6 @@ import { useNavigate } from "react-router-dom";
 import { removeToken } from "../auth/token";
 import toast from "react-hot-toast";
 import { useEffect, useRef, useState } from "react";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { StreakCard } from "../components/dashboard/streak-card";
 import { useDashboard } from "../hooks/dashboard/use-dashboard";
 import { LevelCard } from "../components/dashboard/level-card";
